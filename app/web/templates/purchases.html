@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Закупки{% endblock %}
+{% block content %}
+<h1>Закупки ({{ total }})</h1>
+<form class="inline" method="get">
+  <input name="q" value="{{ q }}" placeholder="Номер, название, заказчик">
+  <select name="inn">
+    <option value="">Все ИНН</option>
+    {% for o in orgs %}
+    <option value="{{ o.inn }}" {% if inn==o.inn %}selected{% endif %}>{{ o.name }} ({{ o.inn }})</option>
+    {% endfor %}
+  </select>
+  <select name="status">
+    <option value="">Любой статус сбора</option>
+    {% for s in ["ok","error","pending"] %}
+    <option value="{{ s }}" {% if status==s %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Найти</button>
+</form>
+<table>
+  <tr>
+    <th>Номер</th><th>Стадия ЕИС</th><th>Цена</th><th>Организация</th>
+    <th>Получено</th><th>Сбор</th>
+  </tr>
+  {% for p in items %}
+  <tr>
+    <td><a href="/purchases/{{ p.id }}">{{ p.number }}</a><div class="muted">{{ p.fz }} {{ p.type }}</div></td>
+    <td>{{ p.stage }}</td>
+    <td>{{ "{:,.2f}".format(p.price or 0) }}</td>
+    <td>{{ p.agency }}</td>
+    <td>{{ p.last_success_at or "—" }}</td>
+    <td><span class="badge {{ p.fetch_status }}">{{ p.fetch_status }}</span></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6" class="muted">Нет записей. Запустите worker или команду fetch.</td></tr>
+  {% endfor %}
+</table>
+<div class="pager">
+  {% if page>1 %}<a href="?q={{ q }}&inn={{ inn }}&status={{ status }}&page={{ page-1 }}">Назад</a>{% endif %}
+  стр. {{ page }} / {{ pages }}
+  {% if page<pages %}<a href="?q={{ q }}&inn={{ inn }}&status={{ status }}&page={{ page+1 }}">Вперёд</a>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Закупки ЕИС{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <strong>ЕИС · сбор данных 2.0</strong>
+  <nav>
+    <a href="/">Сводка</a>
+    <a href="/purchases">Закупки</a>
+    <a href="/plans">Планы</a>
+    <a href="/errors">Ошибки и очередь</a>
+    <a href="/orgs">Организации</a>
+    <a href="/exports">Выгрузки</a>
+    <a href="/report">Отчёт</a>
+  </nav>
+</header>
+<main>
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

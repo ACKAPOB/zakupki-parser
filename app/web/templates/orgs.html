@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Организации{% endblock %}
+{% block content %}
+<h1>Организации</h1>
+<p class="muted">Список берётся из inn_list.txt при старте и команде seed.</p>
+<table>
+  <tr><th>ИНН</th><th>Название</th><th>Поиск закупок</th><th>Поиск планов</th><th></th></tr>
+  {% for o in items %}
+  <tr>
+    <td>{{ o.inn }}</td>
+    <td>{{ o.name }}</td>
+    <td>{{ o.last_purchase_search_at or "—" }}</td>
+    <td>{{ o.last_plan_search_at or "—" }}</td>
+    <td>
+      <form class="inline" method="post" action="/actions/enqueue-inn">
+        <input type="hidden" name="inn" value="{{ o.inn }}">
+        <select name="kind">
+          <option value="all">всё</option>
+          <option value="purchases">закупки</option>
+          <option value="plans">планы</option>
+        </select>
+        <button>Собрать</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

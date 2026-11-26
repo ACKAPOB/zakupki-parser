@@ -1,0 +1,62 @@
+# Скопируйте в config.yaml и заполните.
+
+database:
+  # MariaDB / MySQL
+  url: mysql+pymysql://zakupki:CHANGE_ME@127.0.0.1:3306/zakupki?charset=utf8mb4
+  echo: false
+
+web:
+  host: 0.0.0.0
+  port: 8080
+
+worker:
+  # Имитация человека: случайные паузы между запросами
+  delay_min: 1.0
+  delay_max: 2.5
+  delay_between_inn: 5
+  delay_between_purchases: 1.5
+  delay_between_lots: 1.2
+  delay_between_plans: 3
+  delay_between_pages: 2
+  delay_after_position: 1.5
+  delay_retry: 5
+  max_retries: 3
+  request_timeout: 30
+  page_load_timeout: 45000
+  waf_cooldown_seconds: 60
+  circuit_errors: 8
+  circuit_pause_min: 300
+  circuit_pause_max: 900
+  # Если данные не получались дольше этого — задача идёт вне очереди
+  stale_after_hours: 48
+  # Повтор неудачной позиции не чаще чем раз в N секунд
+  retry_interval_seconds: 3600
+  retry_jitter_seconds: 180
+  idle_sleep_seconds: 20
+  browser_recycle_every: 25
+  headless: true
+  default_year: 2026
+  page_size: 50
+  max_pages: 50
+  max_search_pages_plans: 5
+  max_pagination_pages: 50
+  collect_lots: true
+  collect_plan_details: true
+
+export:
+  output_dir: output
+  daily_hour: 2
+  daily_minute: 15
+  format: xlsx   # xlsx | csv | both
+  email_enabled: false
+
+email:
+  smtp_server: smtp.yandex.ru
+  smtp_port: 465
+  sender_email: ""
+  sender_password: ""
+  recipient_email: ""
+
+ssl:
+  verify: false
+  ca_bundle: ""

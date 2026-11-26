@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Ошибки{% endblock %}
+{% block content %}
+<h1>Ошибки и очередь</h1>
+<p class="muted">Неуспешные позиции запрашиваются вне очереди, но не чаще чем раз в час (настройка retry_interval_seconds).</p>
+<div class="grid2">
+  <section>
+    <h2>Закупки с ошибкой</h2>
+    <table>
+      <tr><th>Номер</th><th>Последний успех</th><th>Ошибка</th><th></th></tr>
+      {% for p in purchases %}
+      <tr>
+        <td><a href="/purchases/{{ p.id }}">{{ p.number }}</a></td>
+        <td>{{ p.last_success_at or "никогда" }}</td>
+        <td class="errtext">{{ p.last_error }}<br>{{ p.last_error_at }}</td>
+        <td>
+          <form method="post" action="/actions/enqueue-purchase">
+            <input type="hidden" name="number" value="{{ p.number }}">
+            <button class="secondary">В очередь</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="muted">Нет ошибок</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+  <section>
+    <h2>Планы с ошибкой</h2>
+    <table>
+      <tr><th>План</th><th>Успех</th><th>Ошибка</th><th></th></tr>
+      {% for p in plans %}
+      <tr>
+        <td><a href="/plans/{{ p.id }}">{{ p.number }}</a></td>
+        <td>{{ p.last_success_at or "никогда" }}</td>
+        <td class="errtext">{{ p.last_error }}</td>
+        <td>
+          <form method="post" action="/actions/enqueue-plan">
+            <input type="hidden" name="number" value="{{ p.number }}">
+            <button class="secondary">В очередь</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="muted">Нет ошибок</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+</div>
+<h2>Очередь задач</h2>
+<table>
+  <tr><th>Приоритет</th><th>Тип</th><th>Ключ</th><th>Статус</th><th>Следующий запуск</th><th>Ошибка</th></tr>
+  {% for t in tasks %}
+  <tr>
+    <td>{{ t.priority }}</td>
+    <td>{{ t.task_type }}</td>
+    <td>{{ t.entity_key }}</td>
+    <td><span class="badge {{ t.status }}">{{ t.status }}</span></td>
+    <td>{{ t.next_run_at }}</td>
+    <td class="errtext">{{ t.last_error or "" }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6" class="muted">Очередь пуста — воркер сам поставит обход по ИНН</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

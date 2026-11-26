@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}План {{ item.number }}{% endblock %}
+{% block content %}
+<h1>План {{ item.number }}</h1>
+<p>{{ item.organization_name }} · ИНН {{ item.inn }} · {{ item.fz }}
+  <span class="badge {{ item.fetch_status }}">{{ item.fetch_status }}</span></p>
+<p class="muted">Последний успех: {{ item.last_success_at or "—" }}</p>
+{% if item.last_error %}<p class="errtext">{{ item.last_error }}</p>{% endif %}
+<form method="post" action="/actions/enqueue-plan">
+  <input type="hidden" name="number" value="{{ item.number }}">
+  <button>Собрать позиции снова</button>
+</form>
+<table>
+  <tr><th>Тип</th><th>№</th><th>Наименование</th><th>Цена</th><th>Срок</th><th>Сбор</th></tr>
+  {% for pos in item.positions %}
+  <tr>
+    <td>{{ pos.table_type }}</td>
+    <td>{{ pos.number }}</td>
+    <td>{{ pos.name }}
+      {% if pos.last_error %}<div class="errtext">{{ pos.last_error }}</div>{% endif %}
+    </td>
+    <td>{{ "{:,.2f}".format(pos.price or 0) }}</td>
+    <td>{{ pos.placement_term }} {{ pos.purchase_method }}</td>
+    <td><span class="badge {{ pos.fetch_status }}">{{ pos.fetch_status }}</span><div class="muted">{{ pos.last_success_at or "" }}</div></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6" class="muted">Позиции не собраны</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

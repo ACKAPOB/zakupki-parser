@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Выгрузки{% endblock %}
+{% block content %}
+<h1>Выгрузки</h1>
+<form class="inline" method="post" action="/actions/export">
+  <select name="fmt">
+    <option value="xlsx">Excel (xlsx)</option>
+    <option value="csv">CSV</option>
+    <option value="both">оба</option>
+  </select>
+  <button>Сформировать сейчас</button>
+</form>
+<p class="muted">Ночной автоэкспорт настраивается в config.yaml (export.daily_hour / daily_minute). Форма отчёта для коллег будет добавлена позже — кнопка «Отчёт» уже есть.</p>
+<table>
+  <tr><th>Когда</th><th>Формат</th><th>Закупки</th><th>Планы</th><th>Файл</th></tr>
+  {% for e in items %}
+  <tr>
+    <td>{{ e.created_at }}</td>
+    <td>{{ e.format }}</td>
+    <td>{{ e.purchases }}</td>
+    <td>{{ e.plans }}</td>
+    <td><a href="/download/{{ e.id }}">{{ e.path.split('/')[-1] }}</a></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" class="muted">Выгрузок ещё не было</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

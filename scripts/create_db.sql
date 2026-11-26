@@ -1,0 +1,4 @@
+CREATE DATABASE IF NOT EXISTS zakupki CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS 'zakupki'@'localhost' IDENTIFIED BY 'Toor161281';
+GRANT ALL PRIVILEGES ON zakupki.* TO 'zakupki'@'localhost';
+FLUSH PRIVILEGES;

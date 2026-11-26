@@ -1,0 +1,16 @@
+[Unit]
+Description=EIS zakupki collector worker
+After=network.target mariadb.service mysql.service
+
+[Service]
+Type=simple
+User=igor
+WorkingDirectory=/opt/zakupki-parser
+Environment=ZAKUPKI_CONFIG=/opt/zakupki-parser/config.yaml
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/zakupki-parser/venv/bin/python -m app worker
+Restart=always
+RestartSec=20
+
+[Install]
+WantedBy=multi-user.target

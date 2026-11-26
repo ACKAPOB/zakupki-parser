@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Сводка{% endblock %}
+{% block content %}
+<h1>Сводка</h1>
+<div class="cards">
+  <div class="card"><div class="n">{{ stats.orgs }}</div><div class="l">Организации</div></div>
+  <div class="card"><div class="n">{{ stats.purchases }}</div><div class="l">Закупки</div></div>
+  <div class="card"><div class="n">{{ stats.ok }}</div><div class="l">Собраны успешно</div></div>
+  <div class="card"><div class="n">{{ stats.errors }}</div><div class="l">Ошибки закупок</div></div>
+  <div class="card"><div class="n">{{ stats.plans }}</div><div class="l">Планы</div></div>
+  <div class="card"><div class="n">{{ stats.positions }}</div><div class="l">Позиции планов</div></div>
+  <div class="card"><div class="n">{{ stats.queue }}</div><div class="l">Задачи в очереди</div></div>
+</div>
+<div class="grid2" style="margin-top:24px">
+  <section>
+    <h2>Последние смены статусов</h2>
+    <table>
+      <tr><th>Когда</th><th>Закупка</th><th>Статус</th></tr>
+      {% for s in statuses %}
+      <tr>
+        <td>{{ s.detected_at }}</td>
+        <td>{% if s.purchase %}<a href="/purchases/{{ s.purchase.id }}">{{ s.purchase.number }}</a>{% endif %}</td>
+        <td>{{ s.previous_status or "—" }} → <strong>{{ s.status }}</strong></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3" class="muted">Пока нет данных</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+  <section>
+    <h2>Журнал запросов</h2>
+    <table>
+      <tr><th>Когда</th><th>Тип</th><th>Ключ</th><th></th></tr>
+      {% for l in logs %}
+      <tr>
+        <td>{{ l.created_at }}</td>
+        <td>{{ l.task_type }}</td>
+        <td>{{ l.entity_key }}</td>
+        <td><span class="badge {{ 'ok' if l.success else 'err' }}">{{ 'ok' if l.success else 'ошибка' }}</span></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="muted">Журнал пуст</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+</div>
+{% endblock %}

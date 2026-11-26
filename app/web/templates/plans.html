@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Планы{% endblock %}
+{% block content %}
+<h1>Планы-графики ({{ total }})</h1>
+<form class="inline" method="get">
+  <input name="q" value="{{ q }}" placeholder="Номер, ИНН, организация">
+  <select name="status">
+    <option value="">Любой статус</option>
+    {% for s in ["ok","error","partial","pending"] %}
+    <option value="{{ s }}" {% if status==s %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <button>Найти</button>
+</form>
+<table>
+  <tr><th>План</th><th>Организация</th><th>ФЗ</th><th>Позиций</th><th>Успех</th><th>Сбор</th></tr>
+  {% for p in items %}
+  <tr>
+    <td><a href="/plans/{{ p.id }}">{{ p.number }}</a></td>
+    <td>{{ p.organization_name }}<div class="muted">{{ p.inn }}</div></td>
+    <td>{{ p.fz }}</td>
+    <td>{{ p.positions|length }}</td>
+    <td>{{ p.last_success_at or "—" }}</td>
+    <td><span class="badge {{ p.fetch_status }}">{{ p.fetch_status }}</span></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6" class="muted">Нет планов</td></tr>
+  {% endfor %}
+</table>
+<div class="pager">
+  {% if page>1 %}<a href="?q={{ q }}&status={{ status }}&page={{ page-1 }}">Назад</a>{% endif %}
+  стр. {{ page }} / {{ pages }}
+  {% if page<pages %}<a href="?q={{ q }}&status={{ status }}&page={{ page+1 }}">Вперёд</a>{% endif %}
+</div>
+{% endblock %}

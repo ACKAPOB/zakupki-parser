@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ item.number }}{% endblock %}
+{% block content %}
+<h1>Закупка {{ item.number }}</h1>
+<p><span class="badge {{ item.fetch_status }}">{{ item.fetch_status }}</span>
+{% if item.link %} · <a href="{{ item.link }}" target="_blank">карточка ЕИС</a>{% endif %}</p>
+<div class="grid2">
+  <div class="card">
+    <p><strong>{{ item.name }}</strong></p>
+    <p>{{ item.agency }}</p>
+    <p>ИНН: {{ item.inn }} · {{ item.fz }} · {{ item.type }}</p>
+    <p>Цена: {{ "{:,.2f}".format(item.price or 0) }} ₽</p>
+    <p>Размещено: {{ item.published_date or "—" }} · Обновлено в ЕИС: {{ item.eis_updated_date or "—" }}</p>
+    <p>Окончание подачи: {{ item.end_date or "—" }}</p>
+    <p class="muted">Впервые получено: {{ item.first_seen_at }}</p>
+    <p class="muted">Последний успех: {{ item.last_success_at or "—" }}</p>
+    <p class="muted">Последний запрос: {{ item.last_fetched_at or "—" }}</p>
+    {% if item.last_error %}<p class="errtext">{{ item.last_error }}<br>{{ item.last_error_at }}</p>{% endif %}
+    <form method="post" action="/actions/enqueue-purchase">
+      <input type="hidden" name="number" value="{{ item.number }}">
+      <button type="submit">Запросить повторно</button>
+    </form>
+  </div>
+  <div>
+    <h2>История статусов</h2>
+    <div class="timeline">
+      {% for s in history %}
+      <div class="item">
+        <div><strong>{{ s.status }}</strong></div>
+        <div class="muted">{{ s.detected_at }} · {{ s.source }}
+          {% if s.previous_status %} (было: {{ s.previous_status }}){% endif %}
+        </div>
+      </div>
+      {% else %}
+      <p class="muted">История пока пуста</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+<h2>Лоты</h2>
+<table>
+  <tr><th>№</th><th>Название</th><th>План</th><th>Позиция</th><th>Цена</th><th>Поставка</th></tr>
+  {% for lot in item.lots %}
+  <tr>
+    <td>{{ lot.lot_number }}</td>
+    <td>{{ lot.lot_name }}</td>
+    <td>{{ lot.plan_number }}</td>
+    <td>{{ lot.plan_position_number }}</td>
+    <td>{{ lot.initial_price or "" }}</td>
+    <td>{{ lot.delivery_region }} {{ lot.delivery_address }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6" class="muted">Лоты не собраны. Статус лотов: {{ item.lots_status }} {{ item.lots_error or "" }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
