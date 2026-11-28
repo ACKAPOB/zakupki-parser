@@ -199,7 +199,7 @@ def maybe_daily_export(session) -> None:
     target = now.replace(hour=settings.export_hour, minute=settings.export_minute, second=0, microsecond=0)
     if now < target:
         return
-    paths = export_all(session, include_control=False)
+    paths = export_all(session, include_control=true)
     _set_state(session, "last_export_date", today)
     try:
         send_export(
